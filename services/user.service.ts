@@ -11,34 +11,32 @@ export class ServiceError extends Error {
 }
 
 class UserService {
-  async getUser (id: string) {
+  async getUser(id: string) {
+    let user;
     try {
-      const user = await userRepository.getUserById(id);
-
-      return user;
+      user = await userRepository.getUserById(id);
     } catch (err: any) {
-      throw new ServiceError(`Failed to get user with id ${id}: ${err.message}`, 404);
+      throw new ServiceError(`Failed to get user with id ${id}: ${err.message}`, 500);
     }
+
+    if (!user) {
+      throw new ServiceError(`User with id ${id} not found`, 404);
+    }
+
+    return user;
   }
 
-  async getUsers({}) {
+  async getUsers({ limit, offset }: { limit: number; offset: number }) {
     try {
-      const allUsers = await userRepository.getUsers({});
-
-      return allUsers;
+      return await userRepository.getUsers({ limit, offset });
     } catch (err: any) {
       throw new ServiceError(`Failed to get users: ${err.message}`, 500);
     }
   }
 
-  async createUser({
-    name
-  }: {
-    name: string
-  }) {
+  async createUser({ name }: { name: string }) {
     try {
-      const user = await userRepository.createUser({ name });
-      return user;
+      return await userRepository.createUser({ name });
     } catch (err: any) {
       throw new ServiceError(`Failed to create user: ${err.message}`, 500);
     }
@@ -46,13 +44,11 @@ class UserService {
 
   async getUserCount() {
     try {
-      const count = await userRepository.getUserCount();
-      return count;
+      return await userRepository.getUserCount();
     } catch (err: any) {
       throw new ServiceError(`Failed to get user count: ${err.message}`, 500);
     }
   }
 }
-
 
 export const userService = new UserService();
