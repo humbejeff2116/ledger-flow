@@ -1,7 +1,6 @@
 import { Pool, type PoolConfig } from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import CircuitBreaker from 'opossum';
-import * as schema from './schema/index.js';
 
 type EndpointConfig = {
   host: string;

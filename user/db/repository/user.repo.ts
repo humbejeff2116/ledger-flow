@@ -1,6 +1,6 @@
 import { asc, eq, sql } from 'drizzle-orm';
-import { executeQuery } from '../client';
-import { NewUser, users } from '../schema';
+import { NewUser, users } from '../schemas';
+import { executeQuery } from '../../../db/client';
 
 export const userRepository = {
   async createUser(userData: NewUser) {

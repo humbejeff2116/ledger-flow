@@ -1,11 +1,11 @@
 import { loadEnvFile } from "node:process";
 import express from "express";
 import morganLogger from "morgan"
-import { userRouter } from "./routes/user.route"; 
 import { errorHandler } from "./middleware/error.handler";
 import { notFoundHandler } from "./middleware/notfound.handler";
 import { closeDbPools } from "./db/client";
 import { healthRouter } from "./routes/health.route";
+import { userRouter } from "./user/routes/user.route";
 loadEnvFile();
 
 const app = express();
