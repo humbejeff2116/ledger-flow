@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-// import { ProblemError } from '../middleware/error.handler';
+
 import { ServiceError, userService } from '../services/user.service';
-import { ProblemError } from '../../middleware/error.handler';
+import { ProblemError } from '@shared/middleware/error.handler';
 
 class UserController {
   async getUser(req: Request, res: Response, next: NextFunction) {

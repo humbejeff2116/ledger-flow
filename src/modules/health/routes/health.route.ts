@@ -1,6 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { sql } from 'drizzle-orm';
-import { executeQuery, switchPrimaryTarget } from '../db/client.js';
+import { executeQuery, switchPrimaryTarget } from '@shared/db/client';
 
 export const healthRouter = Router();
 
