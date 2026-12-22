@@ -6,6 +6,7 @@
   "scripts": {
     "start": "pnpm tsx src/server.ts",
     "start:payment-worker": "pnpm tsx src/workers/run-payment-worker.ts",
+    "start:settlement-worker": "pnpm tsx src/workers/run-settlement-worker.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "npx drizzle-kit migrate",

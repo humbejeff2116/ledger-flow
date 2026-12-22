@@ -90,6 +90,29 @@ export async function switchPrimaryTarget(next: Partial<EndpointConfig> & { url?
   });
 }
 
+const primaryBreaker = new CircuitBreaker(
+  async (queryFn: (client: typeof db) => Promise<unknown>) => {
+    return await queryFn(db);
+  },
+  {
+    timeout: 3_000,
+    errorThresholdPercentage: 50,
+    resetTimeout: 10_000,
+  }
+);
+
+primaryBreaker.on('open', () => {
+  console.warn('[db:breaker] Primary circuit breaker OPEN; writes may fail.');
+});
+
+primaryBreaker.on('halfOpen', () => {
+  console.info('[db:breaker] Primary circuit breaker HALF-OPEN; probing primary.');
+});
+
+primaryBreaker.on('close', () => {
+  console.info('[db:breaker] Primary circuit breaker CLOSED; writes restored.');
+});
+
 const replicaBreaker = new CircuitBreaker(
   async (queryFn: (client: typeof readDb) => Promise<unknown>) => {
     return await queryFn(readDb);
@@ -127,6 +150,36 @@ export const executeQuery = async <T>(
 
   return await queryFn(db);
 };
+
+// src/shared/db/client.ts (helper alongside executeQuery)
+export type ActualDbSource = 'primary' | 'replica';
+
+export async function executeQueryWithSource<T>(
+  fn: (client: typeof readDb) => Promise<T>,
+  isRead: boolean
+): Promise<{ data: T; source: ActualDbSource }> {
+  if (!isRead) {
+    const data = (await primaryBreaker.fire(fn)) as T;
+    return { data, source: 'primary' };
+  }
+
+  let usedFallback = false;
+  const onFallback = () => {
+    usedFallback = true;
+  };
+
+  replicaBreaker.once('fallback', onFallback);
+  try {
+    const data = (await replicaBreaker.fire(fn)) as T;
+    return {
+      data,
+      source: usedFallback ? 'primary' : 'replica',
+    };
+  } finally {
+    replicaBreaker.removeListener('fallback', onFallback);
+  }
+}
+
 
 export async function closeDbPools(): Promise<void> {
   await Promise.allSettled([primaryPool.end(), replicaPool.end()]);
