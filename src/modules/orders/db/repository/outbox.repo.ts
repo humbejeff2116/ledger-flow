@@ -1,5 +1,5 @@
-import { and, asc, eq, inArray, lte, or } from 'drizzle-orm';
-import { type OutboxEvent, outboxEvents } from '../schemas';
+import { and, asc, desc, eq, inArray, lte, or, sql } from 'drizzle-orm';
+import { orders, type OutboxEvent, outboxEvents } from '../schemas';
 import { executeQuery } from '@shared/db/client';
 
 const DEFAULT_LEASE_MS = 30_000; // Tune to ~3x expected handler runtime
@@ -141,5 +141,123 @@ export const outboxRepository = {
     );
 
     return updated.length > 0 ? 'retrying' : 'stale_lease';
+  },
+};
+
+
+export const outboxAdminRepository = {
+  async listDeadLetter(params: { eventType?: string; limit?: number } = {}): Promise<OutboxEvent[]> {
+    const limit = Math.min(Math.max(params.limit ?? 50, 1), 200);
+    const whereClause = params.eventType
+      ? and(eq(outboxEvents.status, 'dead_letter'), eq(outboxEvents.eventType, params.eventType))
+      : eq(outboxEvents.status, 'dead_letter');
+
+    return await executeQuery(
+      (client) =>
+        client
+          .select()
+          .from(outboxEvents)
+          .where(whereClause)
+          .orderBy(desc(outboxEvents.deadLetteredAt), desc(outboxEvents.createdAt))
+          .limit(limit),
+      false
+    );
+  },
+
+  async replayDeadLetterEvent(params: {
+    eventId: string;
+    resetAttempts?: boolean;
+    reason?: string;
+  }): Promise<{ replayed: boolean; event?: OutboxEvent }> {
+    const now = new Date();
+
+    return await executeQuery(async (client) => {
+      return await client.transaction(async (tx) => {
+        const [event] = await tx
+          .update(outboxEvents)
+          .set({
+            status: 'pending',
+            attempts: params.resetAttempts ? 0 : sql`${outboxEvents.attempts}`,
+            nextAttemptAt: now,
+            processingUntil: null,
+            claimToken: null,
+            deadLetteredAt: null,
+            lastError: params.reason ? `Replayed by admin: ${params.reason}` : null,
+          })
+          .where(and(eq(outboxEvents.id, params.eventId), eq(outboxEvents.status, 'dead_letter')))
+          .returning();
+
+        if (!event) {
+          return { replayed: false };
+        }
+
+        // If an order.created event had marked the order payment_failed, move it back to pending_payment
+        if (event.eventType === 'order.created') {
+          await tx
+            .update(orders)
+            .set({ status: 'pending_payment', updatedAt: now })
+            .where(and(eq(orders.id, event.aggregateId), eq(orders.status, 'payment_failed')));
+        }
+
+        return { replayed: true, event };
+      });
+    }, false);
+  },
+
+  async replayDeadLetterBatch(params: {
+    eventIds?: string[];
+    limit?: number;
+    resetAttempts?: boolean;
+    reason?: string;
+  }): Promise<{ replayedCount: number; eventIds: string[] }> {
+    const limit = Math.min(Math.max(params.limit ?? 25, 1), 100);
+    const now = new Date();
+
+    return await executeQuery(async (client) => {
+      return await client.transaction(async (tx) => {
+        const candidates = await tx
+          .select({ id: outboxEvents.id, eventType: outboxEvents.eventType, aggregateId: outboxEvents.aggregateId })
+          .from(outboxEvents)
+          .where(
+            params.eventIds?.length
+              ? and(eq(outboxEvents.status, 'dead_letter'), inArray(outboxEvents.id, params.eventIds))
+              : eq(outboxEvents.status, 'dead_letter')
+          )
+          .limit(limit)
+          .for('update', { skipLocked: true });
+
+        if (candidates.length === 0) {
+          return { replayedCount: 0, eventIds: [] };
+        }
+
+        const ids = candidates.map((c) => c.id);
+
+        await tx
+          .update(outboxEvents)
+          .set({
+            status: 'pending',
+            attempts: params.resetAttempts ? 0 : sql`${outboxEvents.attempts}`,
+            nextAttemptAt: now,
+            processingUntil: null,
+            claimToken: null,
+            deadLetteredAt: null,
+            lastError: params.reason ? `Batch replayed by admin: ${params.reason}` : null,
+          })
+          .where(inArray(outboxEvents.id, ids));
+
+        const orderIdsToReset = candidates
+          .filter((c) => c.eventType === 'order.created')
+          .map((c) => c.aggregateId);
+
+        if (orderIdsToReset.length > 0) {
+          await tx
+            .update(orders)
+            .set({ status: 'pending_payment', updatedAt: now })
+            .where(and(inArray(orders.id, orderIdsToReset), eq(orders.status, 'payment_failed')));
+        }
+
+        return { replayedCount: ids.length, eventIds: ids };
+      });
+    }, false);
   },
 };

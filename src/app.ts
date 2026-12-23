@@ -8,6 +8,7 @@ import { notFoundHandler } from "@shared/middleware/notfound.handler";
 import { logger } from "@shared/logger/winston.logger";
 import { orderRouter } from "@modules/orders";
 import { userRouter } from "@modules/users";
+import { adminOutboxRouter } from "@modules/admin/routes/admin-outbox.route";
 loadEnvFile();
 
 const app = express();
@@ -22,7 +23,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(`${APIVERSION}`, healthRouter);
 app.use(`${APIVERSION}`, userRouter);
-app.use(`${APIVERSION}`, orderRouter)
+app.use(`${APIVERSION}`, orderRouter);
+app.use(`${APIVERSION}`, adminOutboxRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
