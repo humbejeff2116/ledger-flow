@@ -1,5 +1,4 @@
-import { Router, type Request, type Response, type NextFunction } from 'express';
-import { outboxAdminRepository } from '@modules/orders/db/repository/outbox.repo';
+import { Router } from 'express';
 import { adminOutboxController } from '../controllers/admin-outbox.controller';
 
 export const adminOutboxRouter = Router();
@@ -12,5 +11,5 @@ export const adminOutboxRouter = Router();
 
 // Guard with an admin API key / middleware in real deployments
 adminOutboxRouter.get('/outbox/dlq', adminOutboxController.listDLQEvents);
-
 adminOutboxRouter.post('/outbox/:eventId/replay', adminOutboxController.replayDeadLetterEvent);
+adminOutboxRouter.get('/reconciliation', adminOutboxController.runReconciliationasync);

@@ -8,6 +8,7 @@ import {
   type OutboxEvent,
 } from '@modules/orders/db/schemas';
 import { outboxRepository } from '@modules/orders/db/repository/outbox.repo';
+import { recordAuditLog } from '@modules/audit/db/repository/audit.repo';
 
 type OrderPaidPayload = {
   orderId: string;
@@ -105,6 +106,18 @@ async function processSettlementEvent(event: OutboxEvent): Promise<void> {
             updatedAt: new Date(),
           })
           .where(and(eq(orders.id, payload.orderId), eq(orders.status, 'paid')));
+
+          recordAuditLog(tx, { 
+            entityType: 'order', 
+            entityId: payload.orderId, 
+            action: 'order.settled', 
+            actor: 'settlement_worker',
+            metadata: { 
+              grossAmountCents: payload.amountCents, 
+              feeCents, 
+              netAmountCents 
+            } 
+          });
       });
     }, false);
 

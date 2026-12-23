@@ -3,6 +3,7 @@ import { and, eq, inArray, not } from 'drizzle-orm';
 import { executeQuery } from '../shared/db/client';
 import { orders, outboxEvents, paymentAttempts, type OutboxEvent } from '../modules/orders/db/schemas';
 import { outboxRepository } from '../modules/orders/db/repository/outbox.repo';
+import { recordAuditLog } from '@modules/audit/db/repository/audit.repo';
 
 type OrderCreatedPayload = {
   orderId: string;
@@ -64,6 +65,14 @@ async function processOutboxEvent(event: OutboxEvent): Promise<void> {
             updatedAt: new Date(),
           })
           .where(eq(orders.id, payload.orderId));
+
+          recordAuditLog(tx, { 
+            entityType: 'order', 
+            entityId: payload.orderId, 
+            action: 'order.paid', 
+            actor: 'payment_worker', 
+            metadata: { providerRef } 
+          })
 
         await tx
           .insert(outboxEvents)

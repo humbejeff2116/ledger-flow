@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, lte, or, sql } from 'drizzle-orm';
 import { orders, type OutboxEvent, outboxEvents } from '../schemas';
 import { executeQuery } from '@shared/db/client';
+import { recordAuditLog } from '@modules/audit/db/repository/audit.repo';
 
 const DEFAULT_LEASE_MS = 30_000; // Tune to ~3x expected handler runtime
 export type ClaimBatchOptions = {
@@ -199,6 +200,17 @@ export const outboxAdminRepository = {
             .where(and(eq(orders.id, event.aggregateId), eq(orders.status, 'payment_failed')));
         }
 
+        recordAuditLog(tx, { 
+          entityType: 'order', 
+          entityId: params.eventId, 
+          action: 'dlq.replayed', 
+          actor: 'admin',
+          metadata: { 
+            reason: params.reason, 
+            resetAttempts: params.resetAttempts 
+          }
+        })
+
         return { replayed: true, event };
       });
     }, false);
@@ -255,6 +267,8 @@ export const outboxAdminRepository = {
             .set({ status: 'pending_payment', updatedAt: now })
             .where(and(inArray(orders.id, orderIdsToReset), eq(orders.status, 'payment_failed')));
         }
+
+        // TODO: record audit log
 
         return { replayedCount: ids.length, eventIds: ids };
       });

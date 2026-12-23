@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { ProblemError } from '@shared/middleware/error.handler';
 import { ServiceError } from '@modules/users';
-import { outboxAdminRepository } from '@modules/orders/db/repository/outbox.repo';
 import { adminOutboxService } from '../services/admin-outbox.service';
+import { runReconciliation } from '@modules/reconciliation/services/reconciliation.service';
+
 
 class AdminOutboxController {
 
@@ -60,6 +61,15 @@ class AdminOutboxController {
         );
       }
       return next(err);
+    }
+  }
+
+  async runReconciliationasync(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const report = await runReconciliation();
+      res.status(report.healthy ? 200 : 409).json({ data: report });
+    } catch (err) {
+      next(err);
     }
   }
 }

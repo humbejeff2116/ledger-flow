@@ -68,6 +68,9 @@ const replicaPool = createManagedPool(buildPoolConfig(replicaEndpoint), 'replica
 export let db = drizzle({ client: primaryPool });
 export const readDb = drizzle({ client: replicaPool });
 
+export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type DbClientOrTx = typeof db | DbTransaction;
+
 /**
  * Re-points the write pool to a new endpoint (e.g., after promoting a replica)
  * and drains the old primary pool cleanly in the background.
