@@ -1,0 +1,249 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "11c88dbc-150b-437d-beff-b200d11c8898",
+  "prevIds": [
+    "d18d0143-8ec1-4e0d-85bc-5892b33f86d1"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "outbox_events",
+        "aggregate_id"
+      ],
+      "writes": [
+        "s|colprop|public.outbox_events.aggregate_id.type",
+        "s|colprop|public.outbox_events.aggregate_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.outbox_events",
+        "n|sch|public",
+        "n|col|public.outbox_events.aggregate_id"
+      ],
+      "sqlHash": "ac3f46fab5e3c448"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_attempts",
+        "outbox_event_id"
+      ],
+      "writes": [
+        "s|colprop|public.payment_attempts.outbox_event_id.type",
+        "s|colprop|public.payment_attempts.outbox_event_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempts",
+        "n|sch|public",
+        "n|col|public.payment_attempts.outbox_event_id"
+      ],
+      "sqlHash": "435abad445a5fb76"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_entries",
+        "outbox_event_id"
+      ],
+      "writes": [
+        "s|colprop|public.ledger_entries.outbox_event_id.type",
+        "s|colprop|public.ledger_entries.outbox_event_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.ledger_entries",
+        "n|sch|public",
+        "n|col|public.ledger_entries.outbox_event_id"
+      ],
+      "sqlHash": "7be7d8c9c4d8e42a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "settlements",
+        "outbox_event_id"
+      ],
+      "writes": [
+        "s|colprop|public.settlements.outbox_event_id.type",
+        "s|colprop|public.settlements.outbox_event_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.settlements",
+        "n|sch|public",
+        "n|col|public.settlements.outbox_event_id"
+      ],
+      "sqlHash": "bd7844041825b0eb"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_logs",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.audit_logs.id.default",
+        "s|colprop|public.audit_logs.id.type"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public",
+        "n|col|public.audit_logs.id"
+      ],
+      "sqlHash": "78f904eb35cf6968"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_logs",
+        "entity_id"
+      ],
+      "writes": [
+        "s|colprop|public.audit_logs.entity_id.type",
+        "s|colprop|public.audit_logs.entity_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public",
+        "n|col|public.audit_logs.entity_id"
+      ],
+      "sqlHash": "383d76d61085f744"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notifications",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.notifications.id.default",
+        "s|colprop|public.notifications.id.type"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.id"
+      ],
+      "sqlHash": "2e3fec6beba81fd8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notifications",
+        "order_id"
+      ],
+      "writes": [
+        "s|colprop|public.notifications.order_id.type",
+        "s|colprop|public.notifications.order_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.order_id"
+      ],
+      "sqlHash": "c21a379c8ae01951"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notifications",
+        "outbox_event_id"
+      ],
+      "writes": [
+        "s|colprop|public.notifications.outbox_event_id.type",
+        "s|colprop|public.notifications.outbox_event_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.outbox_event_id"
+      ],
+      "sqlHash": "56854b42f1a55747"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"outbox_events\",\"aggregate_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_attempts\",\"outbox_event_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"ledger_entries\",\"outbox_event_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"settlements\",\"outbox_event_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"audit_logs\",\"id\"]",
+      "set": {
+        "type": "uuid",
+        "default": "gen_random_uuid()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"audit_logs\",\"entity_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notifications\",\"id\"]",
+      "set": {
+        "type": "uuid",
+        "default": "gen_random_uuid()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notifications\",\"order_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notifications\",\"outbox_event_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    }
+  ]
+}

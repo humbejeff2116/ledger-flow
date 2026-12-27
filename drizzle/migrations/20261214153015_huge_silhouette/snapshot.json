@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c8571c17-e00a-467d-a551-170cfe1e370c",
+  "prevIds": [
+    "294afc43-5656-48bf-ac67-7db64bd10531"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_attempts",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.payment_attempts.id.type",
+        "s|colprop|public.payment_attempts.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempts",
+        "n|sch|public",
+        "n|col|public.payment_attempts.id"
+      ],
+      "sqlHash": "5a8e0b1a19467fe0"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_attempts\",\"id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    }
+  ]
+}

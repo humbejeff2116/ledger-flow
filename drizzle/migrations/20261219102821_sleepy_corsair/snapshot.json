@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "09dfd460-081b-49cc-aed3-900653a7d679",
+  "prevIds": [
+    "cd002c0b-de03-4098-8a5e-9df40eac13cf"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "settlements",
+        "order_id"
+      ],
+      "writes": [
+        "s|colprop|public.settlements.order_id.type",
+        "s|colprop|public.settlements.order_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.settlements",
+        "n|sch|public",
+        "n|col|public.settlements.order_id"
+      ],
+      "sqlHash": "229b4541c53d2329"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"settlements\",\"order_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "settlements" ALTER COLUMN "order_id" SET DATA TYPE uuid USING "order_id"::uuid;
