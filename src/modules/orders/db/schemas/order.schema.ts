@@ -29,7 +29,7 @@ export const outboxEvents = pgTable(
     // id: text('id').primaryKey(),
     id: uuid("id").primaryKey().defaultRandom(),
     aggregateType: text('aggregate_type').notNull(),
-    aggregateId: text('aggregate_id').notNull(),
+    aggregateId: uuid('aggregate_id').notNull(),
     eventType: text('event_type').notNull(),
     payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<OutboxStatus>().notNull().default('pending'),
@@ -58,7 +58,7 @@ export const paymentAttempts = pgTable(
     orderId: uuid('order_id')
       .notNull()
       .references(() => orders.id, { onDelete: 'restrict' }),
-    outboxEventId: text('outbox_event_id').notNull(),
+    outboxEventId: uuid('outbox_event_id').notNull(),
     attemptNumber: integer('attempt_number').notNull(),
     status: text('status').$type<'succeeded' | 'failed'>().notNull(),
     providerRef: text('provider_ref'),

@@ -24,7 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(`${APIVERSION}`, healthRouter);
 app.use(`${APIVERSION}`, userRouter);
 app.use(`${APIVERSION}`, orderRouter);
-app.use(`${APIVERSION}`, adminOutboxRouter);
+app.use(`${APIVERSION}/admin`, adminOutboxRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

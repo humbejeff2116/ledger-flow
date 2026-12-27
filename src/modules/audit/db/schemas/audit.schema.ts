@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, jsonb, index, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 export type NotificationChannel = 'email' | 'webhook' | 'sms';
 export type NotificationStatus = 'sent' | 'failed';
@@ -6,9 +6,9 @@ export type NotificationStatus = 'sent' | 'failed';
 export const auditLogs = pgTable(
   'audit_logs',
   {
-    id: text('id').primaryKey(),
+    id: uuid('id').primaryKey().defaultRandom(),
     entityType: text('entity_type').notNull(), // e.g. 'order', 'outbox_event', 'settlement'
-    entityId: text('entity_id').notNull(),
+    entityId: uuid('entity_id').notNull(),
     action: text('action').notNull(), // e.g. 'order.paid', 'order.settled', 'dlq.replayed'
     actor: text('actor').notNull().default('system'), // e.g. 'payment_worker', 'settlement_worker', 'admin'
     metadata: jsonb('metadata').$type<Record<string, unknown>>().notNull().default({}),
@@ -23,9 +23,9 @@ export const auditLogs = pgTable(
 export const notifications = pgTable(
   'notifications',
   {
-    id: text('id').primaryKey(),
-    orderId: text('order_id').notNull(),
-    outboxEventId: text('outbox_event_id').notNull(),
+    id: uuid('id').primaryKey().defaultRandom(),
+    orderId: uuid('order_id').notNull(),
+    outboxEventId: uuid('outbox_event_id').notNull(),
     channel: text('channel').$type<NotificationChannel>().notNull(),
     recipient: text('recipient').notNull(),
     template: text('template').notNull(), // e.g. 'payment_receipt', 'settlement_complete'

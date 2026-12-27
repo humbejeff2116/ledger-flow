@@ -40,3 +40,40 @@ export async function processNotificationEvent(event: OutboxEvent): Promise<void
 
   await outboxRepository.markPublished(event.id, event.claimToken ?? undefined);
 }
+
+
+export async function runNotificationTick(batchSize = 10): Promise<void> {
+  const batch = await outboxRepository.claimBatch({
+    batchSize,
+    eventTypes: ['order.settled'],
+  });
+  for (const event of batch) {
+    await processNotificationEvent(event);
+  }
+}
+
+export function startNotificationWorker(intervalMs = 2000): () => void {
+  console.log(`[notify] Running with PID: ${process.pid}`);
+
+  let stopped = false;
+  let timer: NodeJS.Timeout | null = null;
+
+  const loop = async () => {
+    if (stopped) return;
+    try {
+      await runNotificationTick(10);
+    } catch (err) {
+      console.error('[notify] Relay tick error:', err);
+    }
+    if (!stopped) {
+      timer = setTimeout(loop, intervalMs);
+    }
+  };
+
+  void loop();
+
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
+}

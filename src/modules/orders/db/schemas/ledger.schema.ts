@@ -13,7 +13,7 @@ export const ledgerEntries = pgTable(
     orderId: uuid('order_id')
       .notNull()
       .references(() => orders.id, { onDelete: 'restrict' }),
-    outboxEventId: text('outbox_event_id').notNull(),
+    outboxEventId: uuid('outbox_event_id').notNull(),
     accountCode: text('account_code').notNull(), // e.g. 'clearing:gateway', 'merchant:payable', 'platform:fee'
     direction: text('direction').$type<LedgerDirection>().notNull(),
     amountCents: integer('amount_cents').notNull(),
@@ -37,7 +37,7 @@ export const settlements = pgTable(
     orderId: uuid('order_id')
       .notNull()
       .references(() => orders.id, { onDelete: 'restrict' }),
-    outboxEventId: text('outbox_event_id').notNull().unique(),
+    outboxEventId: uuid('outbox_event_id').notNull().unique(),
     grossAmountCents: integer('gross_amount_cents').notNull(),
     feeCents: integer('fee_cents').notNull(),
     netAmountCents: integer('net_amount_cents').notNull(),

@@ -4,6 +4,7 @@ import { executeQuery } from '@shared/db/client';
 import {
   ledgerEntries,
   orders,
+  outboxEvents,
   settlements,
   type OutboxEvent,
 } from '@modules/orders/db/schemas';
@@ -118,6 +119,24 @@ async function processSettlementEvent(event: OutboxEvent): Promise<void> {
               netAmountCents 
             } 
           });
+
+          await tx
+          .insert(outboxEvents)
+          .values({
+            aggregateType: 'order',
+            aggregateId: payload.orderId,
+            eventType: 'order.settled',
+            payload: {
+              orderId: payload.orderId,
+              userId: payload.userId,
+              amountCents: payload.amountCents,
+              currency: payload.currency,
+              providerRef: payload.providerRef,
+            },
+            status: 'pending',
+            nextAttemptAt: new Date(),
+          })
+          .onConflictDoNothing();
       });
     }, false);
 
